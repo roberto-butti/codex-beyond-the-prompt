@@ -1,5 +1,10 @@
 export type RuleResult = {
-  rule: "page-title" | "meta-description" | "viewport" | "html-lang";
+  rule:
+    | "page-title"
+    | "meta-description"
+    | "viewport"
+    | "html-lang"
+    | "canonical-link";
   status: "pass" | "warning";
   message: string;
 };
@@ -10,6 +15,7 @@ export async function analyze(html: string): Promise<RuleResult[]> {
   let hasDescription = false;
   let hasViewport = false;
   let hasHtmlLang = false;
+  let hasCanonical = false;
 
   const rewriter = new HTMLRewriter()
     .on("html", {
@@ -33,6 +39,19 @@ export async function analyze(html: string): Promise<RuleResult[]> {
           (element.getAttribute("content")?.trim().length ?? 0) > 0
         ) {
           hasDescription = true;
+        }
+      },
+    })
+    .on("head link", {
+      element(element) {
+        const tokens = (element.getAttribute("rel") ?? "")
+          .toLowerCase()
+          .split(/[\t\n\f\r ]+/);
+        if (
+          tokens.includes("canonical") &&
+          (element.getAttribute("href")?.trim().length ?? 0) > 0
+        ) {
+          hasCanonical = true;
         }
       },
     });
@@ -68,6 +87,13 @@ export async function analyze(html: string): Promise<RuleResult[]> {
       message: hasHtmlLang
         ? "HTML lang attribute is present"
         : "Missing or empty HTML lang attribute",
+    },
+    {
+      rule: "canonical-link",
+      status: hasCanonical ? "pass" : "warning",
+      message: hasCanonical
+        ? "Canonical link is present"
+        : "Missing or empty canonical link",
     },
   ];
 }

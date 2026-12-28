@@ -2,7 +2,7 @@
 
 WebLens is a small, offline-first playground for the **Codex Beyond the Prompt** article series. Codex workflows are the subject; the analyzer supplies reproducible examples.
 
-The rules report whether a page has a non-empty title and meta description and a viewport meta tag in its head, and a non-empty `lang` attribute on its `html` element. The language check only tests presence, not whether the value is a valid language tag. Results describe the input; they do not predict search ranking or AI visibility.
+The rules report whether a page has a non-empty title and meta description, a viewport meta tag and a canonical link with a non-empty href in its head, and a non-empty `lang` attribute on its `html` element. The language and canonical checks report presence; they do not validate language tags or fetch URLs. Results describe the input; they do not predict search ranking or AI visibility.
 
 ## Requirements
 

@@ -1,13 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import { analyze } from "../src/analyzer";
 
-test("valid fixture passes all four rules", async () => {
+test("valid fixture passes all five rules", async () => {
   const results = await analyze(await Bun.file("fixtures/valid.html").text());
   expect(results.map(({ rule, status }) => ({ rule, status }))).toEqual([
     { rule: "page-title", status: "pass" },
     { rule: "meta-description", status: "pass" },
     { rule: "viewport", status: "pass" },
     { rule: "html-lang", status: "pass" },
+    { rule: "canonical-link", status: "pass" },
   ]);
 });
 
@@ -31,6 +32,11 @@ describe("page title", () => {
         rule: "html-lang",
         status: "warning",
         message: "Missing or empty HTML lang attribute",
+      },
+      {
+        rule: "canonical-link",
+        status: "warning",
+        message: "Missing or empty canonical link",
       },
     ]);
   });
@@ -78,6 +84,40 @@ describe("HTML lang", () => {
         rule: "html-lang",
         status: "warning",
         message: "Missing or empty HTML lang attribute",
+      });
+    }
+  });
+});
+
+describe("canonical link", () => {
+  test("accepts a canonical rel token and non-empty href in the head", async () => {
+    for (const tag of [
+      '<link rel="canonical" href="/page">',
+      '<link REL="alternate CANONICAL\tnext" href="https://example.com/">',
+      '<link rel="canonical" href=""><link rel="canonical" href="relative">',
+    ]) {
+      expect((await analyze(`<html><head>${tag}</head></html>`))[4]).toEqual({
+        rule: "canonical-link",
+        status: "pass",
+        message: "Canonical link is present",
+      });
+    }
+  });
+
+  test("warns when no qualifying link is in the head", async () => {
+    for (const html of [
+      "<html><head></head></html>",
+      '<html><head><link rel="canonical"></head></html>',
+      '<html><head><link rel="canonical" href="  "></head></html>',
+      '<html><head><link rel="notcanonical" href="/page"></head></html>',
+      '<html><head><link href="/page"></head></html>',
+      '<html><head><link rel="canonical"><link rel="alternate" href="/page"></head></html>',
+      '<html><head></head><body><link rel="canonical" href="/page"></body></html>',
+    ]) {
+      expect((await analyze(html))[4]).toEqual({
+        rule: "canonical-link",
+        status: "warning",
+        message: "Missing or empty canonical link",
       });
     }
   });
