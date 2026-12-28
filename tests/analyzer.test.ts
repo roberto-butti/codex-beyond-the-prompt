@@ -7,6 +7,11 @@ describe("page title", () => {
       await analyze("<html><head><title>WebLens</title></head></html>"),
     ).toEqual([
       { rule: "page-title", status: "pass", message: "Page title is present" },
+      {
+        rule: "meta-description",
+        status: "warning",
+        message: "Missing or empty meta description",
+      },
     ]);
   });
 
@@ -27,5 +32,39 @@ describe("page title", () => {
       (await analyze(await Bun.file("fixtures/missing-title.html").text()))[0]
         ?.status,
     ).toBe("warning");
+  });
+});
+
+describe("meta description", () => {
+  test("accepts the valid fixture", async () => {
+    const results = await analyze(await Bun.file("fixtures/valid.html").text());
+    expect(results[1]?.status).toBe("pass");
+  });
+
+  test("accepts a non-empty description, including after an empty one", async () => {
+    const results = await analyze(
+      '<html><head><meta name="description" content=" "><meta NAME="Description" content="A page"></head></html>',
+    );
+    expect(results[1]).toEqual({
+      rule: "meta-description",
+      status: "pass",
+      message: "Meta description is present",
+    });
+  });
+
+  test("warns when a head description is missing or has no content", async () => {
+    for (const html of [
+      "<html><head></head></html>",
+      '<html><head><meta name="description"></head></html>',
+      '<html><head><meta name="description" content="  "></head></html>',
+      '<html><head><meta name="keywords" content="example"></head></html>',
+      '<html><head></head><body><meta name="description" content="Outside head"></body></html>',
+    ]) {
+      expect((await analyze(html))[1]).toEqual({
+        rule: "meta-description",
+        status: "warning",
+        message: "Missing or empty meta description",
+      });
+    }
   });
 });

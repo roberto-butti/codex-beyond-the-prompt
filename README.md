@@ -2,7 +2,7 @@
 
 WebLens is a small, offline-first playground for the **Codex Beyond the Prompt** article series. Codex workflows are the subject; the analyzer supplies reproducible examples.
 
-The initial rule reports whether a page has a non-empty title in its head. Results describe the input; they do not predict search ranking or AI visibility.
+The rules report whether a page has a non-empty title and meta description in its head. Results describe the input; they do not predict search ranking or AI visibility.
 
 ## Requirements
 

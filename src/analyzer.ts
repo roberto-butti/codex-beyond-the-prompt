@@ -1,5 +1,5 @@
 export type RuleResult = {
-  rule: "page-title";
+  rule: "page-title" | "meta-description";
   status: "pass" | "warning";
   message: string;
 };
@@ -7,13 +7,25 @@ export type RuleResult = {
 export async function analyze(html: string): Promise<RuleResult[]> {
   let title = "";
   let foundTitle = false;
+  let hasDescription = false;
 
-  const rewriter = new HTMLRewriter().on("head title", {
-    text(chunk) {
-      foundTitle = true;
-      title += chunk.text;
-    },
-  });
+  const rewriter = new HTMLRewriter()
+    .on("head title", {
+      text(chunk) {
+        foundTitle = true;
+        title += chunk.text;
+      },
+    })
+    .on("head meta", {
+      element(element) {
+        if (
+          element.getAttribute("name")?.toLowerCase() === "description" &&
+          (element.getAttribute("content")?.trim().length ?? 0) > 0
+        ) {
+          hasDescription = true;
+        }
+      },
+    });
 
   await rewriter.transform(new Response(html)).text();
   const hasTitle = foundTitle && title.trim().length > 0;
@@ -25,6 +37,13 @@ export async function analyze(html: string): Promise<RuleResult[]> {
       message: hasTitle
         ? "Page title is present"
         : "Missing or empty page title",
+    },
+    {
+      rule: "meta-description",
+      status: hasDescription ? "pass" : "warning",
+      message: hasDescription
+        ? "Meta description is present"
+        : "Missing or empty meta description",
     },
   ];
 }
