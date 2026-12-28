@@ -1,5 +1,5 @@
 export type RuleResult = {
-  rule: "page-title" | "meta-description" | "viewport";
+  rule: "page-title" | "meta-description" | "viewport" | "canonical-link";
   status: "pass" | "warning";
   message: string;
 };
@@ -9,6 +9,7 @@ export async function analyze(html: string): Promise<RuleResult[]> {
   let foundTitle = false;
   let hasDescription = false;
   let hasViewport = false;
+  let hasCanonical = false;
 
   const rewriter = new HTMLRewriter()
     .on("head title", {
@@ -27,6 +28,19 @@ export async function analyze(html: string): Promise<RuleResult[]> {
           (element.getAttribute("content")?.trim().length ?? 0) > 0
         ) {
           hasDescription = true;
+        }
+      },
+    })
+    .on("head link", {
+      element(element) {
+        const tokens = (element.getAttribute("rel") ?? "")
+          .toLowerCase()
+          .split(/[\t\n\f\r ]+/);
+        if (
+          tokens.includes("canonical") &&
+          (element.getAttribute("href")?.trim().length ?? 0) > 0
+        ) {
+          hasCanonical = true;
         }
       },
     });
@@ -55,6 +69,13 @@ export async function analyze(html: string): Promise<RuleResult[]> {
       message: hasViewport
         ? "Viewport meta tag is present"
         : "Missing viewport meta tag",
+    },
+    {
+      rule: "canonical-link",
+      status: hasCanonical ? "pass" : "warning",
+      message: hasCanonical
+        ? "Canonical link is present"
+        : "Missing or empty canonical link",
     },
   ];
 }

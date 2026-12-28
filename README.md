@@ -2,7 +2,7 @@
 
 WebLens is a small, offline-first playground for the **Codex Beyond the Prompt** article series. Codex workflows are the subject; the analyzer supplies reproducible examples.
 
-The rules report whether a page has a non-empty title and meta description and a viewport meta tag in its head. Results describe the input; they do not predict search ranking or AI visibility.
+The rules report whether a page has a non-empty title and meta description, a viewport meta tag, and a canonical link with a non-empty href in its head. The canonical check only reports presence; it does not fetch the URL. Results describe the input; they do not predict search ranking or AI visibility.
 
 ## Requirements
 
