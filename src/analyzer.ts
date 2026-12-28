@@ -1,5 +1,5 @@
 export type RuleResult = {
-  rule: "page-title" | "meta-description" | "viewport";
+  rule: "page-title" | "meta-description" | "viewport" | "html-lang";
   status: "pass" | "warning";
   message: string;
 };
@@ -9,8 +9,14 @@ export async function analyze(html: string): Promise<RuleResult[]> {
   let foundTitle = false;
   let hasDescription = false;
   let hasViewport = false;
+  let hasHtmlLang = false;
 
   const rewriter = new HTMLRewriter()
+    .on("html", {
+      element(element) {
+        hasHtmlLang = (element.getAttribute("lang")?.trim().length ?? 0) > 0;
+      },
+    })
     .on("head title", {
       text(chunk) {
         foundTitle = true;
@@ -55,6 +61,13 @@ export async function analyze(html: string): Promise<RuleResult[]> {
       message: hasViewport
         ? "Viewport meta tag is present"
         : "Missing viewport meta tag",
+    },
+    {
+      rule: "html-lang",
+      status: hasHtmlLang ? "pass" : "warning",
+      message: hasHtmlLang
+        ? "HTML lang attribute is present"
+        : "Missing or empty HTML lang attribute",
     },
   ];
 }

@@ -1,12 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { analyze } from "../src/analyzer";
 
-test("valid fixture passes all three rules", async () => {
+test("valid fixture passes all four rules", async () => {
   const results = await analyze(await Bun.file("fixtures/valid.html").text());
   expect(results.map(({ rule, status }) => ({ rule, status }))).toEqual([
     { rule: "page-title", status: "pass" },
     { rule: "meta-description", status: "pass" },
     { rule: "viewport", status: "pass" },
+    { rule: "html-lang", status: "pass" },
   ]);
 });
 
@@ -25,6 +26,11 @@ describe("page title", () => {
         rule: "viewport",
         status: "warning",
         message: "Missing viewport meta tag",
+      },
+      {
+        rule: "html-lang",
+        status: "warning",
+        message: "Missing or empty HTML lang attribute",
       },
     ]);
   });
@@ -46,6 +52,34 @@ describe("page title", () => {
       (await analyze(await Bun.file("fixtures/missing-title.html").text()))[0]
         ?.status,
     ).toBe("warning");
+  });
+});
+
+describe("HTML lang", () => {
+  test("accepts any non-empty lang value on the html element", async () => {
+    for (const value of ["en", " en-US ", "not a language tag"]) {
+      expect((await analyze(`<html lang="${value}"></html>`))[3]).toEqual({
+        rule: "html-lang",
+        status: "pass",
+        message: "HTML lang attribute is present",
+      });
+    }
+  });
+
+  test("warns when the html lang is absent or blank", async () => {
+    for (const html of [
+      "<html></html>",
+      '<html lang=""></html>',
+      '<html lang="  "></html>',
+      '<html><body lang="en"></body></html>',
+      '<p lang="en">No html element</p>',
+    ]) {
+      expect((await analyze(html))[3]).toEqual({
+        rule: "html-lang",
+        status: "warning",
+        message: "Missing or empty HTML lang attribute",
+      });
+    }
   });
 });
 
