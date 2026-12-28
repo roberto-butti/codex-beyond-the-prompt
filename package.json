@@ -1,0 +1,12 @@
+{
+  "name": "weblens",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "analyze": "bun src/cli.ts",
+    "quality": "bun test && bun check --no-script && bun lint --no-script && bun fmt --no-script --check src tests fixtures package.json tsconfig.json README.md"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0"
+  }
+}
