@@ -188,3 +188,46 @@ describe("viewport", () => {
     }
   });
 });
+
+describe("HTML character references", () => {
+  test("treats encoded whitespace as empty in text and attributes", async () => {
+    const results = await analyze(
+      '<html lang="&#32;"><head><title>&nbsp;</title><meta name="description" content="&#x20;"><link rel="canonical" href="&#32;"></head></html>',
+    );
+    for (const rule of [
+      "page-title",
+      "meta-description",
+      "html-lang",
+      "canonical-link",
+    ]) {
+      expect(results.find((result) => result.rule === rule)?.status).toBe(
+        "warning",
+      );
+    }
+  });
+
+  test("recognizes encoded characters in metadata names and rel tokens", async () => {
+    const results = await analyze(
+      '<html><head><title>A &amp; B</title><meta name="&#100;escription" content="A page"><meta name="&#118;iewport"><link rel="&#99;anonical" href="/page"></head></html>',
+    );
+    for (const rule of [
+      "page-title",
+      "meta-description",
+      "viewport",
+      "canonical-link",
+    ]) {
+      expect(results.find((result) => result.rule === rule)?.status).toBe(
+        "pass",
+      );
+    }
+  });
+
+  test("does not decode encoded ampersands twice", async () => {
+    const results = await analyze(
+      "<html><head><title>&amp;#32;</title></head></html>",
+    );
+    expect(results.find((result) => result.rule === "page-title")?.status).toBe(
+      "pass",
+    );
+  });
+});

@@ -1,3 +1,5 @@
+import { decodeHTML, decodeHTMLAttribute } from "entities";
+
 export type RuleResult = {
   rule:
     | "page-title"
@@ -10,6 +12,9 @@ export type RuleResult = {
 };
 
 export async function analyze(html: string): Promise<RuleResult[]> {
+  const attribute = (element: HTMLRewriterTypes.Element, name: string) =>
+    decodeHTMLAttribute(element.getAttribute(name) ?? "");
+
   let title = "";
   let foundTitle = false;
   let hasDescription = false;
@@ -20,7 +25,7 @@ export async function analyze(html: string): Promise<RuleResult[]> {
   const rewriter = new HTMLRewriter()
     .on("html", {
       element(element) {
-        hasHtmlLang = (element.getAttribute("lang")?.trim().length ?? 0) > 0;
+        hasHtmlLang = attribute(element, "lang").trim().length > 0;
       },
     })
     .on("head title", {
@@ -31,12 +36,12 @@ export async function analyze(html: string): Promise<RuleResult[]> {
     })
     .on("head meta", {
       element(element) {
-        if (element.getAttribute("name")?.toLowerCase() === "viewport") {
+        if (attribute(element, "name").toLowerCase() === "viewport") {
           hasViewport = true;
         }
         if (
-          element.getAttribute("name")?.toLowerCase() === "description" &&
-          (element.getAttribute("content")?.trim().length ?? 0) > 0
+          attribute(element, "name").toLowerCase() === "description" &&
+          attribute(element, "content").trim().length > 0
         ) {
           hasDescription = true;
         }
@@ -44,12 +49,12 @@ export async function analyze(html: string): Promise<RuleResult[]> {
     })
     .on("head link", {
       element(element) {
-        const tokens = (element.getAttribute("rel") ?? "")
+        const tokens = attribute(element, "rel")
           .toLowerCase()
           .split(/[\t\n\f\r ]+/);
         if (
           tokens.includes("canonical") &&
-          (element.getAttribute("href")?.trim().length ?? 0) > 0
+          attribute(element, "href").trim().length > 0
         ) {
           hasCanonical = true;
         }
@@ -57,7 +62,7 @@ export async function analyze(html: string): Promise<RuleResult[]> {
     });
 
   await rewriter.transform(new Response(html)).text();
-  const hasTitle = foundTitle && title.trim().length > 0;
+  const hasTitle = foundTitle && decodeHTML(title).trim().length > 0;
 
   return [
     {
