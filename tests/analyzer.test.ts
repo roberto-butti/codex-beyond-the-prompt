@@ -1,6 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import { analyze } from "../src/analyzer";
 
+test("valid fixture passes all three rules", async () => {
+  const results = await analyze(await Bun.file("fixtures/valid.html").text());
+  expect(results.map(({ rule, status }) => ({ rule, status }))).toEqual([
+    { rule: "page-title", status: "pass" },
+    { rule: "meta-description", status: "pass" },
+    { rule: "viewport", status: "pass" },
+  ]);
+});
+
 describe("page title", () => {
   test("accepts a non-empty title in the head", async () => {
     expect(
@@ -11,6 +20,11 @@ describe("page title", () => {
         rule: "meta-description",
         status: "warning",
         message: "Missing or empty meta description",
+      },
+      {
+        rule: "viewport",
+        status: "warning",
+        message: "Missing viewport meta tag",
       },
     ]);
   });
@@ -64,6 +78,38 @@ describe("meta description", () => {
         rule: "meta-description",
         status: "warning",
         message: "Missing or empty meta description",
+      });
+    }
+  });
+});
+
+describe("viewport", () => {
+  test("accepts a declaration in the head regardless of content", async () => {
+    for (const tag of [
+      '<meta name="viewport">',
+      '<meta NAME="ViewPort" content="">',
+      '<meta name="viewport" content="width=device-width">',
+      '<meta name="viewport"><meta name="viewport">',
+    ]) {
+      expect((await analyze(`<html><head>${tag}</head></html>`))[2]).toEqual({
+        rule: "viewport",
+        status: "pass",
+        message: "Viewport meta tag is present",
+      });
+    }
+  });
+
+  test("warns when no viewport is declared in the head", async () => {
+    for (const html of [
+      "<html><head></head></html>",
+      '<html><head><meta name="description"></head></html>',
+      '<html><head><meta name=" viewport "></head></html>',
+      '<html><head></head><body><meta name="viewport"></body></html>',
+    ]) {
+      expect((await analyze(html))[2]).toEqual({
+        rule: "viewport",
+        status: "warning",
+        message: "Missing viewport meta tag",
       });
     }
   });

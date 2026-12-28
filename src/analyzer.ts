@@ -1,5 +1,5 @@
 export type RuleResult = {
-  rule: "page-title" | "meta-description";
+  rule: "page-title" | "meta-description" | "viewport";
   status: "pass" | "warning";
   message: string;
 };
@@ -8,6 +8,7 @@ export async function analyze(html: string): Promise<RuleResult[]> {
   let title = "";
   let foundTitle = false;
   let hasDescription = false;
+  let hasViewport = false;
 
   const rewriter = new HTMLRewriter()
     .on("head title", {
@@ -18,6 +19,9 @@ export async function analyze(html: string): Promise<RuleResult[]> {
     })
     .on("head meta", {
       element(element) {
+        if (element.getAttribute("name")?.toLowerCase() === "viewport") {
+          hasViewport = true;
+        }
         if (
           element.getAttribute("name")?.toLowerCase() === "description" &&
           (element.getAttribute("content")?.trim().length ?? 0) > 0
@@ -44,6 +48,13 @@ export async function analyze(html: string): Promise<RuleResult[]> {
       message: hasDescription
         ? "Meta description is present"
         : "Missing or empty meta description",
+    },
+    {
+      rule: "viewport",
+      status: hasViewport ? "pass" : "warning",
+      message: hasViewport
+        ? "Viewport meta tag is present"
+        : "Missing viewport meta tag",
     },
   ];
 }
