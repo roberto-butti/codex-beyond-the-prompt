@@ -66,11 +66,10 @@ For the parallel-work experiment, create separate worktrees from the same commit
 
 ## Repository structure
 
-| Path                         | Purpose                                                     |
-| ---------------------------- | ----------------------------------------------------------- |
-| `src/`                       | WebLens analyzer and CLI                                    |
-| `fixtures/`                  | Local HTML inputs for examples and tests                    |
-| `tests/`                     | Bun tests for the analyzer                                  |
-| `AGENTS.md`                  | Project guidance for Codex sessions                         |
-| `.agents/skills/add-rule/`   | Reusable rule-development skill                             |
-| `CODEX_PROJECT_BOOTSTRAP.md` | Project vision, editorial roadmap and verification approach |
+| Path                       | Purpose                                  |
+| -------------------------- | ---------------------------------------- |
+| `src/`                     | WebLens analyzer and CLI                 |
+| `fixtures/`                | Local HTML inputs for examples and tests |
+| `tests/`                   | Bun tests for the analyzer               |
+| `AGENTS.md`                | Project guidance for Codex sessions      |
+| `.agents/skills/add-rule/` | Reusable rule-development skill          |
