@@ -18,9 +18,20 @@ These are topics for the series, not a list of integrations already implemented 
 
 ## Article series
 
-No published article links have been confirmed yet. Article 00, **Codex Beyond the Prompt: A Practical Guide to Advanced Workflows**, is in draft. Planned deep dives include persistent context and skills, goals, parallel work, verification, repair loops, extensions, asynchronous work and programmatic integration. Titles and scope may change.
+Published:
 
-Article drafts and research notes are maintained locally in `drafts/` and `docs/` and are excluded from Git. They are not included in a clone.
+- [OpenAI Codex Beyond the Basics: 12 Advanced Workflows Every Developer Should Know](https://dev.to/robertobutti/openai-codex-beyond-the-basics-12-advanced-workflows-every-developer-should-know-3do6)
+
+The planned deep dives are:
+
+- Teach Codex How You Work: AGENTS.md, Skills, and Persistent Context
+- From Prompts to Goals: Outcome-Driven Development with Codex
+- Parallel Software Engineering with Codex: Worktrees and Subagents
+- Trust, but Verify: Building Guardrails Around Codex
+- Build Self-Repairing Quality Pipelines with Codex
+- Extend Codex: MCP, Plugins, and Reusable Capabilities
+- Let Codex Work While You Don't: Automation and Cloud Workflows
+- Codex as a Programming Platform: CLI, SDK, and Beyond
 
 ## Run WebLens
 
