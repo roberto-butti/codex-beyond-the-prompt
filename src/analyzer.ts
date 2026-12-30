@@ -6,7 +6,8 @@ export type RuleResult = {
     | "meta-description"
     | "viewport"
     | "html-lang"
-    | "canonical-link";
+    | "canonical-link"
+    | "robots-meta";
   status: "pass" | "warning";
   message: string;
 };
@@ -21,6 +22,7 @@ export async function analyze(html: string): Promise<RuleResult[]> {
   let hasViewport = false;
   let hasHtmlLang = false;
   let hasCanonical = false;
+  let hasRobots = false;
 
   const rewriter = new HTMLRewriter()
     .on("html", {
@@ -44,6 +46,12 @@ export async function analyze(html: string): Promise<RuleResult[]> {
           attribute(element, "content").trim().length > 0
         ) {
           hasDescription = true;
+        }
+        if (
+          attribute(element, "name").toLowerCase() === "robots" &&
+          attribute(element, "content").trim().length > 0
+        ) {
+          hasRobots = true;
         }
       },
     })
@@ -99,6 +107,13 @@ export async function analyze(html: string): Promise<RuleResult[]> {
       message: hasCanonical
         ? "Canonical link is present"
         : "Missing or empty canonical link",
+    },
+    {
+      rule: "robots-meta",
+      status: hasRobots ? "pass" : "warning",
+      message: hasRobots
+        ? "Robots meta tag has non-empty content"
+        : "Missing or empty robots meta tag content",
     },
   ];
 }

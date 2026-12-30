@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { analyze } from "../src/analyzer";
 
-test("valid fixture passes all five rules", async () => {
+test("valid fixture passes all six rules", async () => {
   const results = await analyze(await Bun.file("fixtures/valid.html").text());
   expect(results.map(({ rule, status }) => ({ rule, status }))).toEqual([
     { rule: "page-title", status: "pass" },
@@ -9,6 +9,7 @@ test("valid fixture passes all five rules", async () => {
     { rule: "viewport", status: "pass" },
     { rule: "html-lang", status: "pass" },
     { rule: "canonical-link", status: "pass" },
+    { rule: "robots-meta", status: "pass" },
   ]);
 });
 
@@ -38,6 +39,11 @@ describe("page title", () => {
         status: "warning",
         message: "Missing or empty canonical link",
       },
+      {
+        rule: "robots-meta",
+        status: "warning",
+        message: "Missing or empty robots meta tag content",
+      },
     ]);
   });
 
@@ -58,6 +64,39 @@ describe("page title", () => {
       (await analyze(await Bun.file("fixtures/missing-title.html").text()))[0]
         ?.status,
     ).toBe("warning");
+  });
+});
+
+describe("robots meta", () => {
+  test("accepts non-empty content on a robots meta tag in the head", async () => {
+    for (const tag of [
+      '<meta name="robots" content="noindex">',
+      '<meta NAME="Robots" content="anything">',
+      '<meta name="robots" content=""><meta name="&#114;obots" content="follow">',
+    ]) {
+      expect((await analyze(`<html><head>${tag}</head></html>`))[5]).toEqual({
+        rule: "robots-meta",
+        status: "pass",
+        message: "Robots meta tag has non-empty content",
+      });
+    }
+  });
+
+  test("warns when a qualifying robots meta tag is missing or empty", async () => {
+    for (const html of [
+      "<html><head></head></html>",
+      '<html><head><meta name="robots"></head></html>',
+      '<html><head><meta name="robots" content="  "></head></html>',
+      '<html><head><meta name="robots" content="&#32;"></head></html>',
+      '<html><head><meta name="googlebot" content="noindex"></head></html>',
+      '<html><head></head><body><meta name="robots" content="noindex"></body></html>',
+    ]) {
+      expect((await analyze(html))[5]).toEqual({
+        rule: "robots-meta",
+        status: "warning",
+        message: "Missing or empty robots meta tag content",
+      });
+    }
   });
 });
 
