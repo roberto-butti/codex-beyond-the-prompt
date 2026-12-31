@@ -22,10 +22,10 @@ Published:
 
 - [OpenAI Codex Beyond the Basics: 12 Advanced Workflows Every Developer Should Know](https://dev.to/robertobutti/openai-codex-beyond-the-basics-12-advanced-workflows-every-developer-should-know-3do6)
 - [OpenAI Codex: Stop Repeating Yourself and Make Your Knowledge Reusable](https://dev.to/robertobutti/openai-codex-stop-repeating-yourself-and-make-your-knowledge-reusable-1j14)
+- [OpenAI Codex: Stop Micromanaging and Start Defining Goals](https://dev.to/robertobutti/openai-codex-stop-micromanaging-and-start-defining-goals-33d8)
 
 The planned deep dives are:
 
-- From Prompts to Goals: Outcome-Driven Development with Codex
 - Parallel Software Engineering with Codex: Worktrees and Subagents
 - Trust, but Verify: Building Guardrails Around Codex
 - Build Self-Repairing Quality Pipelines with Codex
